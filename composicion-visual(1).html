@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Composición Visual — Plano & Regla de los Tercios</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0a0a0a;
+  --cream: #f5f0e8;
+  --gold: #c9a84c;
+  --muted: #6b6459;
+  --accent: #2d4a3e;
+  --light-line: rgba(10,10,10,0.1);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior:smooth; }
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+}
+
+/* ═══ REVEAL SYSTEM ══════════════════════════════ */
+.reveal {
+  opacity: 0;
+  transform: translateY(48px);
+  transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1),
+              transform 0.9s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal.visible { opacity:1; transform:translateY(0); }
+.reveal-left {
+  opacity:0; transform:translateX(-60px);
+  transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1),
+              transform 0.9s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal-left.visible { opacity:1; transform:translateX(0); }
+.reveal-right {
+  opacity:0; transform:translateX(60px);
+  transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1),
+              transform 0.9s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal-right.visible { opacity:1; transform:translateX(0); }
+.reveal-scale {
+  opacity:0; transform:scale(0.88);
+  transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1),
+              transform 0.9s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal-scale.visible { opacity:1; transform:scale(1); }
+
+.d1 { transition-delay: 0.1s; }
+.d2 { transition-delay: 0.22s; }
+.d3 { transition-delay: 0.36s; }
+.d4 { transition-delay: 0.5s; }
+
+/* ═══ HEADER / HERO ══════════════════════════════ */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10vw 8vw 8vw;
+  position: relative;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--cream);
+}
+
+.hero-bg-img {
+  position: absolute; inset:0;
+  background: url('https://images.unsplash.com/photo-1452587925148-ce544e77e70d?w=1800&q=80&auto=format&fit=crop') center/cover no-repeat;
+  opacity: 0.18;
+  transform: scale(1.08);
+  animation: slow-zoom 20s ease-in-out infinite alternate;
+}
+@keyframes slow-zoom {
+  from { transform: scale(1.08); }
+  to   { transform: scale(1.02); }
+}
+
+.hero-tag {
+  font-family: 'DM Sans', sans-serif;
+  font-size: clamp(10px, 1.2vw, 13px);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 2.5rem;
+  position: relative;
+}
+
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(60px, 10vw, 160px);
+  font-weight: 300;
+  line-height: 0.9;
+  position: relative;
+  color: var(--cream);
+}
+
+.hero-title em {
+  font-style: italic;
+  color: var(--gold);
+}
+
+.hero-sub {
+  font-size: clamp(14px, 1.6vw, 18px);
+  font-weight: 300;
+  color: rgba(245,240,232,0.55);
+  margin-top: 3.5rem;
+  max-width: 500px;
+  line-height: 1.7;
+  position: relative;
+}
+
+.hero-scroll-hint {
+  position: absolute;
+  bottom: 3rem; left: 50%;
+  transform: translateX(-50%);
+  display: flex; flex-direction:column; align-items:center; gap:10px;
+  color: rgba(245,240,232,0.35);
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  animation: bob 2.2s ease-in-out infinite;
+}
+@keyframes bob {
+  0%,100%{ transform:translateX(-50%) translateY(0); }
+  50%    { transform:translateX(-50%) translateY(10px); }
+}
+.hero-scroll-hint .arrow {
+  width: 1px; height: 50px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+}
+
+/* ═══ SECTION WRAPPER ════════════════════════════ */
+.section {
+  padding: clamp(80px,10vw,160px) clamp(32px,8vw,120px);
+}
+
+.section-label {
+  font-size: 11px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.5rem;
+}
+
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(42px, 5.5vw, 88px);
+  font-weight: 300;
+  line-height: 1.0;
+  margin-bottom: 2.5rem;
+}
+.section-title em { font-style: italic; color: var(--gold); }
+
+.section-body {
+  font-size: clamp(15px,1.6vw,18px);
+  line-height: 1.8;
+  color: var(--muted);
+  max-width: 560px;
+}
+
+.divider {
+  width: 48px; height: 1px;
+  background: var(--gold);
+  margin: 2.5rem 0;
+}
+
+/* ═══ DEFINITION BLOCK ═══════════════════════════ */
+.definition-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6vw;
+  align-items: center;
+}
+@media(max-width:768px){ .definition-layout{ grid-template-columns:1fr; } }
+
+.big-quote {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(20px, 3vw, 42px);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--accent);
+  padding-left: 2rem;
+  border-left: 2px solid var(--gold);
+}
+
+/* ═══ PLANO IMAGE HERO ═══════════════════════════ */
+.plano-visual {
+  position: relative;
+  height: 55vw;
+  max-height: 680px;
+  background: var(--ink);
+  overflow: hidden;
+}
+.plano-visual img {
+  position: absolute; inset:0;
+  width:100%; height:100%;
+  object-fit: cover;
+  opacity: 0.7;
+  transform: scale(1.05);
+  transition: transform 8s ease-out;
+}
+.plano-visual.visible img { transform: scale(1); }
+.plano-visual-caption {
+  position: absolute;
+  bottom: 0; left: 0; right:0;
+  background: linear-gradient(transparent, rgba(10,10,10,0.85));
+  color: var(--cream);
+  padding: 4rem 4vw 2.5rem;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(28px, 4vw, 56px);
+  font-weight: 300;
+  font-style: italic;
+}
+
+/* ═══ USES LIST ══════════════════════════════════ */
+.uses-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+  gap: 2px;
+  margin-top: 4rem;
+  background: var(--light-line);
+}
+.use-card {
+  background: var(--cream);
+  padding: 2.5rem 2rem;
+  border-left: 3px solid transparent;
+  transition: border-color 0.3s, background 0.3s;
+}
+.use-card:hover {
+  border-color: var(--gold);
+  background: #fff;
+}
+.use-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 42px;
+  font-weight: 300;
+  color: rgba(10,10,10,0.08);
+  line-height: 1;
+  margin-bottom: 1rem;
+}
+.use-title {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.6rem;
+}
+.use-body {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+/* ═══ TIPOS DE PLANO ═════════════════════════════ */
+.tipos-section { background: var(--ink); color: var(--cream); }
+.tipos-section .section-body { color: rgba(245,240,232,0.55); }
+
+.tipos-strip {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 3px;
+  margin-top: 5rem;
+}
+@media(max-width:640px){ .tipos-strip{ grid-template-columns:1fr; } }
+
+.tipo-card {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3/4;
+  cursor: default;
+}
+.tipo-card img {
+  position: absolute; inset:0;
+  width:100%; height:100%;
+  object-fit: cover;
+  filter: grayscale(30%);
+  transform: scale(1.06);
+  transition: transform 0.7s cubic-bezier(0.16,1,0.3,1), filter 0.5s;
+}
+.tipo-card:hover img {
+  transform: scale(1);
+  filter: grayscale(0%);
+}
+.tipo-overlay {
+  position: absolute; inset:0;
+  background: linear-gradient(to top, rgba(10,10,10,0.92) 30%, rgba(10,10,10,0.15) 80%);
+  display: flex; flex-direction:column; justify-content:flex-end;
+  padding: 2rem 1.8rem;
+}
+.tipo-tag {
+  font-size: 10px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.6rem;
+}
+.tipo-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(22px, 2.5vw, 36px);
+  font-weight: 300;
+  color: var(--cream);
+  margin-bottom: 0.8rem;
+}
+.tipo-desc {
+  font-size: 13px;
+  color: rgba(245,240,232,0.55);
+  line-height: 1.6;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.5s ease, opacity 0.5s;
+  opacity: 0;
+}
+.tipo-card:hover .tipo-desc { max-height: 120px; opacity:1; }
+
+/* ═══ SEPARATOR QUOTE ════════════════════════════ */
+.interlude {
+  background: var(--accent);
+  color: var(--cream);
+  padding: clamp(60px,8vw,120px) clamp(32px,8vw,120px);
+  text-align: center;
+}
+.interlude-quote {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(28px, 4.5vw, 64px);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.3;
+  max-width: 900px;
+  margin: 0 auto 2rem;
+}
+.interlude-attr {
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(245,240,232,0.4);
+}
+
+/* ═══ REGLA DE LOS TERCIOS ═══════════════════════ */
+.tercios-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8vw;
+  align-items: start;
+}
+@media(max-width:768px){ .tercios-layout{ grid-template-columns:1fr; } }
+
+/* ═══ ANIMATED GRID ══════════════════════════════ */
+.grid-demo {
+  position: relative;
+  aspect-ratio: 4/3;
+  background: var(--ink);
+  overflow: hidden;
+  border-radius: 3px;
+}
+.grid-demo-img {
+  position: absolute; inset:0;
+  width:100%; height:100%;
+  object-fit: cover;
+  opacity: 0.75;
+}
+.grid-lines {
+  position: absolute; inset:0;
+  opacity: 0;
+  transition: opacity 1s ease 0.3s;
+  pointer-events: none;
+}
+.grid-demo.visible .grid-lines { opacity: 1; }
+
+.grid-line {
+  position: absolute;
+  background: rgba(201,168,76,0.7);
+  transition: opacity 0.6s ease;
+  box-shadow: 0 0 8px rgba(201,168,76,0.3);
+}
+.grid-line.h { left:0; right:0; height:1px; }
+.grid-line.v { top:0; bottom:0; width:1px; }
+.grid-line.h1 { top:33.33%; }
+.grid-line.h2 { top:66.66%; }
+.grid-line.v1 { left:33.33%; }
+.grid-line.v2 { left:66.66%; }
+
+.grid-dot {
+  position: absolute;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--gold);
+  transform: translate(-50%,-50%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  box-shadow: 0 0 16px rgba(201,168,76,0.8);
+}
+.grid-demo.visible .grid-dot { opacity:1; }
+.grid-dot.p1 { top:33.33%; left:33.33%; transition-delay:0.6s; }
+.grid-dot.p2 { top:33.33%; left:66.66%; transition-delay:0.7s; }
+.grid-dot.p3 { top:66.66%; left:33.33%; transition-delay:0.8s; }
+.grid-dot.p4 { top:66.66%; left:66.66%; transition-delay:0.9s; }
+
+.grid-label {
+  position: absolute;
+  bottom: 1rem; right:1rem;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(245,240,232,0.5);
+}
+
+/* ═══ PASOS DE APLICACION ════════════════════════ */
+.steps-list {
+  margin-top: 1rem;
+  counter-reset: step;
+}
+.step-item {
+  padding: 1.8rem 0;
+  border-bottom: 1px solid var(--light-line);
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 1.2rem;
+  align-items: start;
+  counter-increment: step;
+}
+.step-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 300;
+  color: var(--gold);
+  line-height: 1.1;
+}
+.step-text-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 0.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.step-text-body {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+/* ═══ EJEMPLOS PHOTOGRAPHY ═══════════════════════ */
+.examples-section { background: #f0ece2; }
+.photo-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 4px;
+  margin-top: 4rem;
+}
+@media(max-width:640px){ .photo-row{ grid-template-columns:1fr 1fr; } }
+
+.photo-item {
+  position: relative;
+  overflow: hidden;
+}
+.photo-item.tall { grid-row: span 2; }
+.photo-item img {
+  width:100%; height:100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.04);
+  transition: transform 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+.photo-item:hover img { transform: scale(1); }
+.photo-caption {
+  position: absolute;
+  bottom:0; left:0; right:0;
+  background: linear-gradient(transparent, rgba(10,10,10,0.7));
+  color: var(--cream);
+  padding: 1.5rem 1rem 0.8rem;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.photo-item:hover .photo-caption { opacity:1; }
+
+/* ═══ APPLICATIONS ════════════════════════════════ */
+.apps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5px;
+  background: var(--light-line);
+  margin-top: 3.5rem;
+}
+.app-card {
+  background: var(--cream);
+  padding: 2.5rem 2rem;
+  transition: background 0.3s;
+}
+.app-card:hover { background: white; }
+.app-icon {
+  font-size: 28px;
+  margin-bottom: 1rem;
+  line-height: 1;
+}
+.app-name {
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+.app-desc {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ═══ INTERACTIVE TERCIO DEMO ════════════════════ */
+.interactive-section { background: var(--ink); padding: clamp(60px,8vw,120px) clamp(32px,6vw,80px); }
+.interactive-section .section-title { color:var(--cream); }
+.interactive-section .section-label { }
+
+.demo-canvas-wrap {
+  max-width: 800px;
+  margin: 3rem auto 0;
+}
+.demo-canvas-area {
+  position: relative;
+  aspect-ratio: 16/9;
+  background: #1a1a1a;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.demo-canvas-area img {
+  width:100%; height:100%;
+  object-fit: cover;
+  display: block;
+}
+.demo-grid-overlay {
+  position: absolute; inset:0;
+  pointer-events: none;
+}
+.demo-controls {
+  display: flex; gap:1rem; margin-top:1.5rem; flex-wrap:wrap;
+  justify-content: center;
+}
+.demo-btn {
+  padding: 0.6rem 1.4rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  background: transparent;
+  color: rgba(245,240,232,0.6);
+  border: 1px solid rgba(245,240,232,0.15);
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.demo-btn:hover, .demo-btn.active {
+  background: var(--gold);
+  color: var(--ink);
+  border-color: var(--gold);
+}
+
+/* ═══ FOOTER ══════════════════════════════════════ */
+.footer {
+  background: var(--ink);
+  color: var(--cream);
+  padding: 5rem clamp(32px,8vw,120px) 3.5rem;
+  text-align: center;
+}
+.footer-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(36px, 6vw, 80px);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--cream);
+  margin-bottom: 1.5rem;
+}
+.footer-sub {
+  font-size: 13px;
+  color: rgba(245,240,232,0.3);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.footer-line {
+  width: 40px; height:1px;
+  background: var(--gold);
+  margin: 2.5rem auto;
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     HERO
+══════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-bg-img"></div>
+  <p class="hero-tag">Diseño visual · Composición · Arte</p>
+  <h1 class="hero-title">
+    El <em>arte</em><br>de componer<br>lo visual
+  </h1>
+  <p class="hero-sub">
+    Dos principios que transforman cualquier imagen en una composición poderosa: el plano y la regla de los tercios.
+  </p>
+  <div class="hero-scroll-hint">
+    <span>Desplaza</span>
+    <div class="arrow"></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     DEFINICIÓN PLANO
+══════════════════════════════════════ -->
+<section class="section">
+  <div class="definition-layout">
+    <div>
+      <p class="section-label reveal">01 — El Plano</p>
+      <h2 class="section-title reveal d1">Una superficie<br>de <em>dos</em><br>dimensiones</h2>
+      <div class="divider reveal d2"></div>
+      <p class="section-body reveal d2">
+        El plano es una superficie bidimensional: tiene alto y ancho, pero no profundidad. En el arte, el diseño gráfico, la fotografía y la arquitectura, el plano organiza los elementos visuales y crea una composición clara, equilibrada y ordenada.
+      </p>
+    </div>
+    <div class="reveal-right d1">
+      <blockquote class="big-quote">
+        "El plano guía la atención de quien observa y da armonía a toda composición."
+      </blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     IMAGEN PLANO VISUAL
+══════════════════════════════════════ -->
+<div class="plano-visual reveal-scale">
+  <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1800&q=80&auto=format&fit=crop" alt="Paisaje con planos de profundidad">
+  <div class="plano-visual-caption">El paisaje como plano</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PARA QUÉ SIRVE
+══════════════════════════════════════ -->
+<section class="section">
+  <p class="section-label reveal">¿Para qué sirve?</p>
+  <h2 class="section-title reveal d1">Organiza,<br>guía y <em>crea</em><br>profundidad</h2>
+
+  <div class="uses-grid">
+    <div class="use-card reveal d1">
+      <div class="use-num">01</div>
+      <div class="use-title">Organizar</div>
+      <div class="use-body">Distribuye los elementos dentro de una imagen o diseño con orden y criterio visual.</div>
+    </div>
+    <div class="use-card reveal d2">
+      <div class="use-num">02</div>
+      <div class="use-title">Profundidad</div>
+      <div class="use-body">Crea sensación de espacio y profundidad aunque la imagen sea completamente plana.</div>
+    </div>
+    <div class="use-card reveal d3">
+      <div class="use-num">03</div>
+      <div class="use-title">Separar</div>
+      <div class="use-body">Separa objetos del fondo para que cada elemento tenga su propio espacio visual.</div>
+    </div>
+    <div class="use-card reveal d4">
+      <div class="use-num">04</div>
+      <div class="use-title">Guiar</div>
+      <div class="use-body">Dirige la mirada hacia los elementos más importantes de la composición.</div>
+    </div>
+    <div class="use-card reveal d1">
+      <div class="use-num">05</div>
+      <div class="use-title">Equilibrar</div>
+      <div class="use-body">Da equilibrio y armonía visual, haciendo que la obra sea agradable de contemplar.</div>
+    </div>
+    <div class="use-card reveal d2">
+      <div class="use-num">06</div>
+      <div class="use-title">Comunicar</div>
+      <div class="use-body">Transmite el mensaje visual de forma efectiva en fotografía, cine, diseño y arte.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     TIPOS DE PLANO (dark)
+══════════════════════════════════════ -->
+<section class="section tipos-section">
+  <p class="section-label reveal">Tipos de plano</p>
+  <h2 class="section-title reveal d1">Tres miradas,<br>tres <em>distancias</em></h2>
+  <p class="section-body reveal d2">
+    Según la distancia y lo que muestran, los planos permiten enfatizar emociones, contextualizar escenas o destacar detalles específicos.
+  </p>
+
+  <div class="tipos-strip">
+    <div class="tipo-card reveal-left">
+      <img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=800&q=80&auto=format&fit=crop" alt="Primer plano de rostro">
+      <div class="tipo-overlay">
+        <div class="tipo-tag">Close-up</div>
+        <div class="tipo-name">Primer Plano</div>
+        <div class="tipo-desc">Muestra un objeto o persona muy de cerca. Se usa para destacar detalles, texturas y emociones con gran intensidad visual.</div>
+      </div>
+    </div>
+    <div class="tipo-card reveal">
+      <img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=800&q=80&auto=format&fit=crop" alt="Plano medio de persona">
+      <div class="tipo-overlay">
+        <div class="tipo-tag">Medium Shot</div>
+        <div class="tipo-name">Plano Medio</div>
+        <div class="tipo-desc">Muestra solo una parte del cuerpo o del objeto. Muy utilizado en entrevistas, diálogos y conversaciones visuales.</div>
+      </div>
+    </div>
+    <div class="tipo-card reveal-right">
+      <img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=800&q=80&auto=format&fit=crop" alt="Plano general ciudad">
+      <div class="tipo-overlay">
+        <div class="tipo-tag">Wide Shot</div>
+        <div class="tipo-name">Plano General</div>
+        <div class="tipo-desc">Muestra todo el entorno y el contexto. Sirve para ubicar la escena, establecer el lugar y mostrar la escala.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     INTERLUDE QUOTE
+══════════════════════════════════════ -->
+<div class="interlude">
+  <blockquote class="interlude-quote reveal">
+    "La fotografía es el arte de la observación. Tiene poco que ver con las cosas que ves, y todo con la manera en que las ves."
+  </blockquote>
+  <p class="interlude-attr reveal d2">Elliott Erwitt · Fotógrafo</p>
+</div>
+
+<!-- ══════════════════════════════════════
+     REGLA DE LOS TERCIOS
+══════════════════════════════════════ -->
+<section class="section">
+  <p class="section-label reveal">02 — La Regla</p>
+  <h2 class="section-title reveal d1">La regla<br>de los <em>tercios</em></h2>
+
+  <div class="tercios-layout">
+    <div>
+      <p class="section-body reveal d2">
+        Una técnica de composición visual que divide la imagen en nueve partes iguales mediante dos líneas horizontales y dos verticales. Los puntos donde se cruzan son las zonas de mayor poder visual.
+      </p>
+      <div class="divider reveal d3"></div>
+      <div class="steps-list">
+        <div class="step-item reveal d2">
+          <div class="step-num">1</div>
+          <div>
+            <div class="step-text-title">No centrar el sujeto</div>
+            <div class="step-text-body">El objeto principal no se coloca en el centro exacto, sino cerca de las líneas o puntos de intersección.</div>
+          </div>
+        </div>
+        <div class="step-item reveal d2">
+          <div class="step-num">2</div>
+          <div>
+            <div class="step-text-title">Ubicar el horizonte</div>
+            <div class="step-text-body">En paisajes, el horizonte se coloca sobre el tercio superior o inferior, nunca al centro.</div>
+          </div>
+        </div>
+        <div class="step-item reveal d3">
+          <div class="step-num">3</div>
+          <div>
+            <div class="step-text-title">Ojos en la línea superior</div>
+            <div class="step-text-body">En retratos, los ojos se colocan cerca de las líneas superiores de intersección para máximo impacto.</div>
+          </div>
+        </div>
+        <div class="step-item reveal d4">
+          <div class="step-num">4</div>
+          <div>
+            <div class="step-text-title">Distribuir el peso visual</div>
+            <div class="step-text-body">El espacio vacío también comunica. Dejar aire alrededor del sujeto principal crea equilibrio dinámico.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-demo reveal-right d1">
+      <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=900&q=80&auto=format&fit=crop" alt="Ejemplo regla de tercios">
+      <div class="grid-lines">
+        <div class="grid-line h h1"></div>
+        <div class="grid-line h h2"></div>
+        <div class="grid-line v v1"></div>
+        <div class="grid-line v v2"></div>
+        <div class="grid-dot p1"></div>
+        <div class="grid-dot p2"></div>
+        <div class="grid-dot p3"></div>
+        <div class="grid-dot p4"></div>
+      </div>
+      <div class="grid-label">Regla de los tercios activa</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     FOTOGRAFÍAS DE EJEMPLO
+══════════════════════════════════════ -->
+<section class="section examples-section">
+  <p class="section-label reveal">Ejemplos de aplicación</p>
+  <h2 class="section-title reveal d1">Ver la regla<br>en la <em>práctica</em></h2>
+
+  <div class="photo-row">
+    <div class="photo-item tall reveal-left" style="min-height:350px;">
+      <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=900&q=80&auto=format&fit=crop" alt="Paisaje con horizonte en tercio">
+      <div class="photo-caption">Horizonte en el tercio inferior</div>
+    </div>
+    <div class="photo-item reveal" style="min-height:170px;">
+      <img src="https://images.unsplash.com/photo-1504703395950-b89145a5425b?w=600&q=80&auto=format&fit=crop" alt="Retrato ojos en tercio">
+      <div class="photo-caption">Ojos en línea superior</div>
+    </div>
+    <div class="photo-item reveal d1" style="min-height:170px;">
+      <img src="https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=600&q=80&auto=format&fit=crop" alt="Naturaleza regla tercios">
+      <div class="photo-caption">Sujeto en punto de poder</div>
+    </div>
+    <div class="photo-item reveal d2" style="min-height:170px;">
+      <img src="https://images.unsplash.com/photo-1490750967868-88df5691cc37?w=600&q=80&auto=format&fit=crop" alt="Arquitectura composición">
+      <div class="photo-caption">Verticalidad en tercio derecho</div>
+    </div>
+    <div class="photo-item reveal d3" style="min-height:170px;">
+      <img src="https://images.unsplash.com/photo-1468164016595-6108e4c60c8b?w=600&q=80&auto=format&fit=crop" alt="Fotografía editorial">
+      <div class="photo-caption">Espacio negativo equilibrado</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     DEMO INTERACTIVA
+══════════════════════════════════════ -->
+<section class="interactive-section">
+  <p class="section-label reveal">Demo interactiva</p>
+  <h2 class="section-title reveal d1">Activa la <em>cuadrícula</em><br>en cada escena</h2>
+
+  <div class="demo-canvas-wrap reveal d2">
+    <div class="demo-canvas-area" id="demoArea">
+      <img id="demoImg" src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&q=80&auto=format&fit=crop" alt="Demo imagen">
+      <svg class="demo-grid-overlay" id="demoGrid" viewBox="0 0 100 56.25" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="33.33" y1="0" x2="33.33" y2="56.25" stroke="rgba(201,168,76,0.75)" stroke-width="0.25"/>
+        <line x1="66.66" y1="0" x2="66.66" y2="56.25" stroke="rgba(201,168,76,0.75)" stroke-width="0.25"/>
+        <line x1="0" y1="18.75" x2="100" y2="18.75" stroke="rgba(201,168,76,0.75)" stroke-width="0.25"/>
+        <line x1="0" y1="37.5"  x2="100" y2="37.5"  stroke="rgba(201,168,76,0.75)" stroke-width="0.25"/>
+        <circle cx="33.33" cy="18.75" r="1.2" fill="rgba(201,168,76,0.9)"/>
+        <circle cx="66.66" cy="18.75" r="1.2" fill="rgba(201,168,76,0.9)"/>
+        <circle cx="33.33" cy="37.5"  r="1.2" fill="rgba(201,168,76,0.9)"/>
+        <circle cx="66.66" cy="37.5"  r="1.2" fill="rgba(201,168,76,0.9)"/>
+      </svg>
+    </div>
+    <div class="demo-controls">
+      <button class="demo-btn active" onclick="changeScene(0,this)">Paisaje</button>
+      <button class="demo-btn" onclick="changeScene(1,this)">Retrato</button>
+      <button class="demo-btn" onclick="changeScene(2,this)">Arquitectura</button>
+      <button class="demo-btn" onclick="changeScene(3,this)">Naturaleza</button>
+      <button class="demo-btn" onclick="toggleGrid(this)">⊞ Cuadrícula</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     APLICACIONES
+══════════════════════════════════════ -->
+<section class="section">
+  <p class="section-label reveal">Aplicaciones</p>
+  <h2 class="section-title reveal d1">¿Dónde se <em>usa</em>?</h2>
+  <p class="section-body reveal d2">Ambos principios se aplican en todas las disciplinas visuales, desde el arte clásico hasta el diseño digital contemporáneo.</p>
+
+  <div class="apps-grid">
+    <div class="app-card reveal d1">
+      <div class="app-icon">📷</div>
+      <div class="app-name">Fotografía</div>
+      <div class="app-desc">Para ubicar personas, paisajes u objetos en puntos estratégicos y crear imágenes más atractivas y equilibradas.</div>
+    </div>
+    <div class="app-card reveal d2">
+      <div class="app-icon">🎬</div>
+      <div class="app-name">Cine y video</div>
+      <div class="app-desc">Para encuadrar personajes, mostrar perspectivas y destacar emociones importantes en cada escena.</div>
+    </div>
+    <div class="app-card reveal d3">
+      <div class="app-icon">🎨</div>
+      <div class="app-name">Diseño gráfico</div>
+      <div class="app-desc">Para distribuir textos e imágenes, crear afiches, logos y organizar espacios visuales de forma armónica.</div>
+    </div>
+    <div class="app-card reveal d1">
+      <div class="app-icon">🏛️</div>
+      <div class="app-name">Arquitectura</div>
+      <div class="app-desc">Para elaborar planos de casas y edificios, y diseñar composiciones arquitectónicas equilibradas.</div>
+    </div>
+    <div class="app-card reveal d2">
+      <div class="app-icon">✏️</div>
+      <div class="app-name">Dibujo y pintura</div>
+      <div class="app-desc">Para representar paisajes y lograr profundidad usando primer plano, segundo plano y fondo.</div>
+    </div>
+    <div class="app-card reveal d3">
+      <div class="app-icon">📱</div>
+      <div class="app-name">Publicidad digital</div>
+      <div class="app-desc">Para organizar elementos en anuncios, redes sociales y publicaciones de forma atractiva y efectiva.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     FOOTER
+══════════════════════════════════════ -->
+<footer class="footer">
+  <p class="footer-title reveal">Ver diferente<br>es <em>crear diferente</em></p>
+  <div class="footer-line"></div>
+  <p class="footer-sub reveal d2">Composición Visual · El Plano · Regla de los Tercios</p>
+</footer>
+
+<script>
+/* === INTERSECTION OBSERVER === */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale, .plano-visual, .grid-demo').forEach(el => {
+  observer.observe(el);
+});
+
+/* === PARALLAX HERO === */
+const heroBg = document.querySelector('.hero-bg-img');
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  if (heroBg && y < window.innerHeight) {
+    heroBg.style.transform = `scale(1.08) translateY(${y * 0.25}px)`;
+  }
+}, { passive: true });
+
+/* === DEMO SCENE SWITCHER === */
+const scenes = [
+  'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&q=80&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=1200&q=80&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1200&q=80&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=1200&q=80&auto=format&fit=crop',
+];
+
+let gridVisible = true;
+
+function changeScene(idx, btn) {
+  const img = document.getElementById('demoImg');
+  img.style.opacity = 0;
+  img.style.transition = 'opacity 0.4s';
+  setTimeout(() => {
+    img.src = scenes[idx];
+    img.onload = () => { img.style.opacity = 1; };
+    if(!img.complete) img.style.opacity = 0;
+    else img.style.opacity = 1;
+  }, 350);
+  document.querySelectorAll('.demo-btn:not(:last-child)').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function toggleGrid(btn) {
+  const grid = document.getElementById('demoGrid');
+  gridVisible = !gridVisible;
+  grid.style.opacity = gridVisible ? 1 : 0;
+  grid.style.transition = 'opacity 0.4s';
+  btn.classList.toggle('active', gridVisible);
+  btn.textContent = gridVisible ? '⊞ Cuadrícula' : '☐ Cuadrícula';
+}
+</script>
+</body>
+</html>
